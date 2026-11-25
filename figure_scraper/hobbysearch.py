@@ -114,7 +114,10 @@ class HobbySearch(Website):
         product_url = cls.product_url_template % id_
         image_name = id_
         try:
-            soup = cls.get_soup(product_url, impersonate=True)
+            headers = constants.HTTP_HEADER_USER_AGENT
+            headers['cache-control'] = 'no-cache'
+            headers['pragma'] = 'no-cache'
+            soup = cls.get_soup(product_url, impersonate=True, headers=headers)
             script_tag = soup.select('script[type="application/ld+json"]')
             if len(script_tag) == 0:
                 return
@@ -145,7 +148,10 @@ class HobbySearch(Website):
         if not os.path.exists(constants.SUBFOLDER_HOBBYSEARCH_SCAN):
             os.makedirs(constants.SUBFOLDER_HOBBYSEARCH_SCAN)
         try:
-            soup = cls.get_soup(product_url, impersonate=True)
+            headers = constants.HTTP_HEADER_USER_AGENT
+            headers['cache-control'] = 'no-cache'
+            headers['pragma'] = 'no-cache'
+            soup = cls.get_soup(product_url, impersonate=True, headers=headers)
             script_tag = soup.select('script[type="application/ld+json"]')
             if len(script_tag) == 0:
                 return

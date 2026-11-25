@@ -203,7 +203,7 @@ WEBSITE_TITLE_WAVE = 'Wave Corporation'
 WEBSITE_TITLE_WEBKUJI = 'Web Kuji'
 WEBSITE_TITLE_YYWORLD = 'YYWorld'
 
-HTTP_HEADER_USER_AGENT = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36'}
+HTTP_HEADER_USER_AGENT = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36'}
 
 CONFIG_FILEPATH = 'config.json'
 MAX_PROCESSES = 30
