@@ -93,9 +93,12 @@ class HobbySearch(Website):
                         os.removedirs(temp_folder)
                     continue
 
+                download_one_str = input('Download one image only (y/n)? ')
+                download_one = download_one_str.strip().lower() == 'y'
+
                 print('[INFO] Images will be saved at %s' % (cls.base_folder + '/' + today))
                 if len(numbers) == 1:
-                    cls.process_product_page(numbers[0], use_jan, today)
+                    cls.process_product_page(numbers[0], use_jan, today, download_one)
                 elif len(numbers) > 1:
                     max_processes = min(cls.max_processes, len(numbers))
                     if max_processes <= 0:
@@ -103,16 +106,17 @@ class HobbySearch(Website):
                     with Pool(max_processes) as p:
                         results = []
                         for number in numbers:
-                            result = p.apply_async(cls.process_product_page, (number, use_jan, today))
+                            result = p.apply_async(cls.process_product_page, (number, use_jan, today, download_one))
                             results.append(result)
                         for result in results:
                             result.wait()
 
     @classmethod
-    def process_product_page(cls, product_id, use_jan=False, folder=None):
+    def process_product_page(cls, product_id, use_jan=False, folder=None, download_one=False):
         id_ = str(product_id)
         product_url = cls.product_url_template % id_
-        image_name = id_
+        image_name_prefix = id_
+
         try:
             headers = constants.HTTP_HEADER_USER_AGENT
             headers['cache-control'] = 'no-cache'
@@ -122,21 +126,46 @@ class HobbySearch(Website):
             if len(script_tag) == 0:
                 return
             json_obj = json.loads(script_tag[0].string)
-            image_url = ''
+
+            image_urls = []
+            jan_code = ''
             for obj in json_obj:
-                if 'image' in obj:
-                    image_url = cls.page_prefix + obj['image']
+                if 'gtin13' in obj:
+                    jan_code = obj['gtin13']
+                if 'image' in obj and len(obj['image']) > 0:
+                    image_urls.append(obj['image'])
                 else:
                     continue
-                if use_jan and 'gtin13' in obj:
-                    image_name = obj['gtin13']
                 break
-            if len(image_url) == 0:
+
+            if use_jan and len(jan_code) > 0:
+                image_name_prefix = jan_code
+
+            images = soup.select('.c-product-detail__carousel-splide-slide-img img[src]')
+            for image in images:
+                if len(image['src']) > 0 and image['src'] not in image_urls:
+                    image_urls.append(image['src'])
+
+            if len(image_urls) == 0:
                 print('[ERROR] Product ID %s does not exists.' % id_)
                 return
-            if folder:
-                image_name = folder + '/' + image_name
-            cls.download_image(image_url, image_name + '.jpg')
+
+            if download_one:
+                image_urls = image_urls[0:1]
+
+            _zfill = len(str(len(image_urls)))
+            for i in range(len(image_urls)):
+                try:
+                    image_ext = image_urls[i].split('?')[0].split('.')[-1]
+                except:
+                    image_ext = 'jpg'
+                if len(image_urls) == 1:
+                    image_name = image_name_prefix
+                else:
+                    image_name = image_name_prefix + '_' + str(i + 1).zfill(_zfill)
+                if folder:
+                    image_name = folder + '/' + image_name
+                cls.download_image(cls.page_prefix + image_urls[i], image_name + '.' + image_ext)
         except Exception as e:
             print('[ERROR] Error in processing %s' % product_url)
             print(e)
