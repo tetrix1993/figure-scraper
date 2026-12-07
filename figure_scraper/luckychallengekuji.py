@@ -45,6 +45,14 @@ class LuckyChallengeKuji(Website):
             r = requests.get(api_url, headers=headers)
             page_obj = json.loads(r.content)
             image_list = []
+            for key in ['mainImageBefore', 'mainImageAfter']:
+                if key in page_obj[0]:
+                    image_url = page_obj[0][key]
+                    if image_url is None:
+                        continue
+                    img_ext = image_url.split('?')[0].split('.')[-1]
+                    image_name = key + '.' + img_ext
+                    image_list.append({'name': image_name, 'url': image_url})
             for prize in page_obj[0]['prizeDefinitions']:
                 rank = prize['rank']
                 for variation in prize['prizeVariationDefinitions']:
